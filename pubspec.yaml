@@ -1,5 +1,5 @@
 name: sareemart_customer
-description: تطبيق سريع مارت للعملاء.
+description: المجمع — تطبيق العميل.
 publish_to: "none"
 version: 1.0.3+3
 
@@ -54,13 +54,14 @@ flutter:
 flutter_launcher_icons:
   android: launcher_icon
   ios: true
-  image_path: assets/brand/sareemart-launcher.png
-  image_path_ios: assets/brand/sareemart-launcher-ios.png
+  image_path: assets/brand/al-majma-launcher.png
+  image_path_ios: assets/brand/al-majma-launcher.png
   remove_alpha_ios: true
-  adaptive_icon_background: '#FFFFFF'
-  adaptive_icon_foreground: assets/brand/sareemart-launcher.png
+  adaptive_icon_background: '#0A2540'
+  adaptive_icon_foreground: assets/brand/al-majma-adaptive-fg.png
+  adaptive_icon_monochrome: assets/brand/al-majma-monochrome.png
   web:
     generate: true
-    image_path: assets/brand/sareemart-launcher.png
-    background_color: '#FFFFFF'
+    image_path: assets/brand/al-majma-launcher.png
+    background_color: '#0A2540'
     theme_color: '#0A2540'

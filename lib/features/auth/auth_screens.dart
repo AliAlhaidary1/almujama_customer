@@ -39,16 +39,6 @@ class AuthNavyHeader extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
         child: Stack(
           children: [
-            // علامة برق ضخمة شفافة في الزاوية للعمق.
-            const Positioned(
-              left: -18,
-              bottom: -28,
-              child: Icon(
-                Icons.bolt_rounded,
-                size: 130,
-                color: Color(0x0DFFFFFF),
-              ),
-            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
               child: Column(
@@ -59,69 +49,13 @@ class AuthNavyHeader extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Text(
-                              'Sarea Mart',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 3.2,
-                                color: Color(0x99FFFFFF),
-                              ),
-                            ),
-                            const SizedBox(height: 5),
-                            Text.rich(
-                              TextSpan(
-                                children: const [
-                                  TextSpan(
-                                    text: 'سريع ',
-                                    style: TextStyle(
-                                      fontSize: 32,
-                                      fontWeight: FontWeight.w800,
-                                      height: 1.1,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  TextSpan(
-                                    text: 'مارت',
-                                    style: TextStyle(
-                                      fontSize: 32,
-                                      fontWeight: FontWeight.w800,
-                                      height: 1.1,
-                                      color: AppTheme.accentOrange,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      // علامة البرق بدل الشعار الصوري.
-                      Container(
-                        width: 58,
-                        height: 58,
-                        decoration: BoxDecoration(
-                          color: AppTheme.accentOrange,
-                          borderRadius: BorderRadius.circular(19),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppTheme.accentOrange.withValues(
-                                alpha: 0.35,
-                              ),
-                              blurRadius: 16,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.bolt_rounded,
-                          size: 32,
-                          color: Colors.white,
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Image.asset(
+                            'assets/brand/al-majma-logo-white.png',
+                            height: 64,
+                            fit: BoxFit.contain,
+                          ),
                         ),
                       ),
                     ],

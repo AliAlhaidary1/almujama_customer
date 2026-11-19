@@ -200,11 +200,11 @@ class BrandLogo extends StatelessWidget {
 
   Widget _assetLogo() {
     return Image.asset(
-      'assets/brand/sareemart-logo.png',
+      'assets/brand/al-majma-logo.png',
       width: 24,
       height: 24,
       errorBuilder: (_, _, _) => Image.asset(
-        'assets/brand/sareemart-mark.png',
+        'assets/brand/al-majma-mark.png',
         width: 24,
         height: 24,
         errorBuilder: (_, _, _) => const Icon(
