@@ -678,7 +678,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       );
       if (draft == null) return;
       final m = J.str(draft['method']);
-      if (m.isNotEmpty) method = m;
+      // Electronic payment is cancelled: never restore a gateway method
+      // from an old draft — fall back to COD.
+      if (m == 'COD' || m == 'Wallet') method = m;
       walletUsed = draft['walletUsed'] == true;
       final dt = J.str(draft['deliveryTime']);
       if (dt.isNotEmpty) deliveryTime = dt;
@@ -813,9 +815,25 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         const Duration(seconds: 30),
         onTimeout: () {},
       );
-      final result = await appController
+      var result = await appController
           .refreshCart(checkout: 1)
           .timeout(const Duration(seconds: 30));
+      // Guest-cart merge race: right after login the guest cart is folded
+      // into the server cart in the background. If this refresh raced ahead
+      // of the merge it returns an empty cart (delivery=0/free, subtotal=0)
+      // while the controller already shows the merged lines. Retry briefly
+      // so the money summary always comes from the authoritative cart.
+      var mergeAttempts = 0;
+      while (result.ok &&
+          mergeAttempts < 2 &&
+          J.maps(result.dataMap['cart']).isEmpty &&
+          appController.cartProducts.isNotEmpty) {
+        mergeAttempts++;
+        await Future<void>.delayed(const Duration(milliseconds: 700));
+        result = await appController
+            .refreshCart(checkout: 1)
+            .timeout(const Duration(seconds: 30));
+      }
       await addressesFuture;
       // also load multi seller if needed
       if (appController.sellerGroups.length > 1) {
@@ -944,10 +962,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     // doesn't show a stale subtotal after a cart mutation while it's open.
     final subTotal = J.d(app.cartSubTotal);
     final deliveryNode = checkout?['delivery_charge'];
+    // Hoisted out of the conditional below: a null-aware index inside a
+    // ternary branch confuses the parser (`?[` reads as conditional start).
+    final deliveryTotalTop = checkout?['delivery_total'];
     final delivery = J.d(
       deliveryNode is Map
-          ? deliveryNode['total_delivery_charge'] ?? deliveryNode['total']
+          ? deliveryNode['total_delivery_charge'] ??
+                deliveryNode['total'] ??
+                deliveryTotalTop
           : (deliveryNode ??
+                deliveryTotalTop ??
                 checkout?['delivery_fee'] ??
                 app.multiSellerCheckout?.deliveryTotal ??
                 0),
@@ -967,7 +991,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
     final platformFee = J.d(checkout?['platform_fee'] ?? app.platformFee);
     final preWalletTotal = J.d(
-      checkout?['final_total'] ?? checkout?['total'],
+      checkout?['final_total'] ??
+          checkout?['total_amount'] ??
+          checkout?['total'],
       subTotal + delivery + platformFee - discount,
     );
     final wallet = J.d(
@@ -1499,81 +1525,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         enabled: true,
                         onTap: (v) => setState(() => method = v),
                       ),
-                    if (_methodOn('stripe_payment_method') ||
-                        _methodOn('stripe'))
-                      _payTile(
-                        app: app,
-                        icon: Icons.credit_card_outlined,
-                        label: 'Stripe',
-                        value: 'Stripe',
-                        group: method,
-                        enabled: true,
-                        onTap: (v) => setState(() => method = v),
-                      ),
-                    if (_methodOn('paypal_payment_method') ||
-                        _methodOn('paypal'))
-                      _payTile(
-                        app: app,
-                        icon: Icons.payment_outlined,
-                        label: 'PayPal',
-                        value: 'Paypal',
-                        group: method,
-                        enabled: true,
-                        onTap: (v) => setState(() => method = v),
-                      ),
-                    if (_methodOn('paystack_payment_method') ||
-                        _methodOn('paystack'))
-                      _payTile(
-                        app: app,
-                        icon: Icons.payment_outlined,
-                        label: 'Paystack',
-                        value: 'Paystack',
-                        group: method,
-                        enabled: true,
-                        onTap: (v) => setState(() => method = v),
-                      ),
-                    if (_methodOn('razorpay_payment_method') ||
-                        _methodOn('razorpay'))
-                      _payTile(
-                        app: app,
-                        icon: Icons.payment_outlined,
-                        label: 'Razorpay',
-                        value: 'Razorpay',
-                        group: method,
-                        enabled: true,
-                        onTap: (v) => setState(() => method = v),
-                      ),
-                    if (_methodOn('cashfree_payment_method'))
-                      _payTile(
-                        app: app,
-                        icon: Icons.payment_outlined,
-                        label: 'Cashfree',
-                        value: 'Cashfree',
-                        group: method,
-                        enabled: true,
-                        onTap: (v) => setState(() => method = v),
-                      ),
-                    if (_methodOn('midtrans_payment_method'))
-                      _payTile(
-                        app: app,
-                        icon: Icons.payment_outlined,
-                        label: 'Midtrans',
-                        value: 'Midtrans',
-                        group: method,
-                        enabled: true,
-                        onTap: (v) => setState(() => method = v),
-                      ),
-                    if (_methodOn('phonepe_payment_method') ||
-                        _methodOn('phonepay_payment_method'))
-                      _payTile(
-                        app: app,
-                        icon: Icons.payment_outlined,
-                        label: 'PhonePe',
-                        value: 'Phonepe',
-                        group: method,
-                        enabled: true,
-                        onTap: (v) => setState(() => method = v),
-                      ),
+                    // Electronic payment cancelled platform-wide: only
+                    // the COD/Wallet tiles above are offered.
                   ],
                 ),
               ),
@@ -1989,7 +1942,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (!mounted) return;
     // Stable session key: identical across retries of this logical order so
     // the backend can deduplicate. Fresh-timestamp-per-tap would not.
-    final payMethod = (walletActive && finalTotal == 0) ? 'Wallet' : method;
+    // Electronic payment is cancelled platform-wide: a gateway method can
+    // never be submitted anymore (old drafts/UI remnants fall back to COD).
+    final payMethod = (walletActive && finalTotal == 0)
+        ? 'Wallet'
+        : (_isGateway(method) ? 'COD' : method);
     final fingerprint = app.checkoutFingerprint(
       addressId: address['id'],
       paymentMethod: payMethod,

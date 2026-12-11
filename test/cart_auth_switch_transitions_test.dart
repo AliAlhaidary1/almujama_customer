@@ -196,7 +196,7 @@ class _AuditApi extends CustomerApi {
       });
 
   @override
-  Future<ApiResult> logout({String? refreshToken}) async =>
+  Future<ApiResult> logout(String fcmToken) async =>
       ApiResult({'status': 1, 'message': 'logged_out'});
 }
 

@@ -1,14 +1,15 @@
 import 'package:firebase_core/firebase_core.dart';
 
-/// إعدادات Android العامة لتطبيق العميل في مشروع Firebase saree-market.
+/// إعدادات Android العامة لتطبيق عميل Almujama.
+/// معرّف مشروع Firebase التقني هو `almujama-9183f`.
 /// تُستخدم كخيار احتياطي عندما لا تكون إعدادات الخادم قد حُمّلت بعد.
 class FirebaseConfig {
-  static const String apiKey = 'AIzaSyCk-izCfnQbJvzteb2Uw8twDAylfe0m2JI';
-  static const String appId = '1:615854672127:android:4751dc09d8349c6cb824ca';
-  static const String messagingSenderId = '615854672127';
-  static const String projectId = 'saree-market';
-  static const String storageBucket = 'saree-market.firebasestorage.app';
-  static const String authDomain = 'saree-market.firebaseapp.com';
+  static const String apiKey = 'AIzaSyCTRiPEpnEIibKrSsiqfJqKVXhLOp3EMOk';
+  static const String appId = '1:438913630817:android:a281bd2b1024c22a686020';
+  static const String messagingSenderId = '438913630817';
+  static const String projectId = 'almujama-9183f';
+  static const String storageBucket = 'almujama-9183f.firebasestorage.app';
+  static const String authDomain = 'almujama-9183f.firebaseapp.com';
 
   static const FirebaseOptions options = FirebaseOptions(
     apiKey: apiKey,

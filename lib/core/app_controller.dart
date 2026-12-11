@@ -3196,7 +3196,7 @@ class AppController extends ChangeNotifier {
 
   Future<void> logout() async {
     try {
-      await api.logout();
+      await api.logout(fcmToken);
     } catch (_) {}
     await _clearSession();
     notifyListeners();

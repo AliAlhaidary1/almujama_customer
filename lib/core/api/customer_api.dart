@@ -321,6 +321,7 @@ class CustomerApi {
       'fcm_token': fcm,
       'country_code': countryCode,
       'platform': AppConfig.devicePlatform,
+      'firebase_project_id': 'almujama-9183f',
       if (otp != null && otp.isNotEmpty) 'otp': otp,
       'city_id': ?cityId,
       if (backupPhone.isNotEmpty) 'backup_phone': backupPhone,
@@ -339,6 +340,7 @@ class CustomerApi {
       'fcm_token': fcm,
       'country_code': countryCode,
       'platform': AppConfig.devicePlatform,
+      'firebase_project_id': 'almujama-9183f',
     });
   }
 
@@ -356,10 +358,14 @@ class CustomerApi {
       'type': ?type,
       'fcm_token': fcm,
       'platform': AppConfig.devicePlatform,
+      'firebase_project_id': 'almujama-9183f',
     });
   }
 
-  Future<ApiResult> logout() => _post('logout');
+  Future<ApiResult> logout(String fcmToken) => _post('logout', {
+        if (fcmToken.isNotEmpty) 'fcm_token': fcmToken,
+        'firebase_project_id': 'almujama-9183f',
+      });
 
   Future<ApiResult> logoutAllDevices() => _post('logout_all_devices');
 
@@ -993,6 +999,7 @@ class CustomerApi {
         final res = await _post(path, {
           'fcm_token': fcmToken,
           'platform': AppConfig.devicePlatform,
+          'firebase_project_id': 'almujama-9183f',
         });
         if (res.ok) return res;
       } catch (_) {}
@@ -1009,10 +1016,15 @@ class CustomerApi {
     bool? pushTransactional,
   }) {
     final body = <String, dynamic>{};
-    if (pushMarketing != null) body['push_marketing'] = pushMarketing;
-    if (pushTransactional != null) body['push_transactional'] = pushTransactional;
+    if (pushMarketing != null) {
+      body['push_marketing'] = pushMarketing;
+    }
+    if (pushTransactional != null) {
+      body['push_transactional'] = pushTransactional;
+    }
     return _post('notification_preferences', body);
   }
+
   /// Backend routes: POST /customer/notifications/mark_read {ids:[...]}
   Future<ApiResult> markNotificationBroadcastsRead(List<dynamic> ids) =>
       _post('notifications/mark_read', {'ids': ids});

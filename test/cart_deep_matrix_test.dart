@@ -201,7 +201,7 @@ class _DeepApi extends CustomerApi {
   Future<ApiResult> userDetails() async => _ok({'id': 7, 'name': 'T'});
 
   @override
-  Future<ApiResult> logout({String? refreshToken}) async =>
+  Future<ApiResult> logout(String fcmToken) async =>
       _ok({'message': 'logged_out'});
 }
 

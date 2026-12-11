@@ -41,7 +41,7 @@ class _FakeApi extends CustomerApi {
   Future<ApiResult> paymentMethods() async => paymentRes;
 
   @override
-  Future<ApiResult> logout() async => logoutRes;
+  Future<ApiResult> logout(String fcmToken) async => logoutRes;
 
   @override
   Future<ApiResult> businessHours({List<dynamic> sellerIds = const []}) async =>
